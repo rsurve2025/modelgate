@@ -10,6 +10,7 @@ def post(headers=AUTH):
     return client.post("/v1/chat/completions", json=BODY, headers=headers)
 
 def test_auth_and_cache(monkeypatch):
+    gate.hits.clear()
     monkeypatch.setenv("API_KEY", "t")
     gate.cache.clear()
     assert post({}).status_code == 401
@@ -17,6 +18,7 @@ def test_auth_and_cache(monkeypatch):
     assert post().json()["cached"] is True
 
 def test_fallback(monkeypatch):
+    gate.hits.clear()
     monkeypatch.setenv("API_KEY", "t")
     gate.cache.clear()
     def flaky(model, messages):
